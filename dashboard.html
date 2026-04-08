@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dashboard Kegiatan DPG</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Montserrat', 'sans-serif'],
+            },
+            colors: {
+              dpg: {
+                navy: '#0f204b',
+                gold: '#c9a050',
+                goldhover: '#b38d43',
+                light: '#f4f6f8'
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+  </head>
+  <body class="bg-dpg-light p-4 md:p-6 lg:p-8 font-sans antialiased text-slate-800 selection:bg-dpg-gold selection:text-white">
+    <div
+      class="w-full max-w-[1400px] mx-auto bg-white p-5 md:p-8 lg:p-10 rounded-3xl shadow-xl border border-slate-100"
+    >
+      <div
+        class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 border-b border-slate-100 pb-5 gap-5 md:gap-4"
+      >
+        <div>
+          <h1 class="text-3xl md:text-4xl lg:text-5xl font-extrabold text-dpg-navy tracking-tight">
+            EMPLOYER BRANDING PROJECT
+          </h1>
+          <p class="text-sm md:text-base text-slate-500 mt-2 font-medium">
+            Kelola jadwal dan kegiatan karyawan DPG
+          </p>
+        </div>
+        <button
+          onclick="openModal()"
+          class="w-full md:w-auto bg-dpg-gold text-white px-6 py-3.5 rounded-xl hover:bg-dpg-goldhover transition-all duration-300 shadow-md hover:shadow-xl hover:-translate-y-0.5 flex items-center justify-center gap-2 font-bold shrink-0 text-sm md:text-base"
+        >
+          <i class="fas fa-plus"></i> Tambah Kegiatan
+        </button>
+      </div>
+
+      <div
+        class="bg-slate-50/70 p-5 rounded-2xl mb-8 flex flex-col md:flex-row gap-4 lg:gap-5 shadow-sm border border-slate-100"
+      >
+        <div class="relative w-full md:w-2/5 lg:w-1/3">
+          <div
+            class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none"
+          >
+            <i class="fas fa-search text-slate-400 ml-1"></i>
+          </div>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="Cari nama atau PIC..."
+            class="pl-11 border border-slate-200 p-3.5 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-dpg-gold focus:border-dpg-gold bg-white transition-all shadow-sm text-sm font-medium text-slate-700 placeholder-slate-400"
+          />
+        </div>
+        <div class="relative w-full md:w-1/3 lg:w-1/4 flex-1">
+          <select
+            id="categoryFilter"
+            class="border border-slate-200 p-3.5 rounded-xl w-full focus:outline-none focus:ring-2 focus:ring-dpg-gold focus:border-dpg-gold bg-white cursor-pointer shadow-sm appearance-none text-sm font-medium text-slate-700"
+          >
+            <option value="Semua">Semua Kategori</option>
+            <option value="Olahraga">Olahraga</option>
+            <option value="Kesehatan">Kesehatan</option>
+            <option value="Event">Event</option>
+            <option value="Training">Training</option>
+            <option value="Meeting">Meeting</option>
+            <option value="Project">Project</option>
+            <option value="Maintenance">Maintenance</option>
+          </select>
+          <div
+            class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none"
+          >
+            <i class="fas fa-chevron-down text-slate-400 text-sm mr-2"></i>
+          </div>
+        </div>
+        <button
+          id="sortBtn"
+          class="bg-white border border-slate-200 text-dpg-navy px-6 py-3.5 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all duration-300 shadow-sm flex items-center justify-center gap-2 font-bold md:w-auto w-full text-sm"
+        >
+          <i class="fas fa-sort-amount-down"></i>
+          <span id="sortText">Urutkan Terdekat</span>
+        </button>
+      </div>
+
+      <div class="w-full pb-4">
+        <table class="w-full text-left border-collapse">
+          <thead class="hidden lg:table-header-group">
+            <tr class="bg-slate-50/80 text-slate-500 text-xs uppercase tracking-widest border-b-2 border-slate-200">
+              <th class="p-4 font-bold rounded-tl-xl">Kegiatan</th>
+              <th class="p-4 font-bold">Tanggal</th>
+              <th class="p-4 font-bold">Kategori</th>
+              <th class="p-4 font-bold">Divisi</th>
+              <th class="p-4 font-bold">PIC</th>
+              <th class="p-4 font-bold">Keterangan</th>
+              <th class="p-4 font-bold">Lokasi</th>
+              <th
+                class="p-4 font-bold text-center w-32 rounded-tr-xl"
+              >
+                Aksi
+              </th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="block lg:table-row-group text-slate-700"></tbody>
+        </table>
+      </div>
+
+      <div
+        id="noDataMessage"
+        class="hidden text-center text-slate-500 mt-10 mb-6 flex-col items-center justify-center gap-3"
+      >
+        <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-2 text-slate-400 text-3xl"><i class="fas fa-folder-open"></i></div>
+        Kegiatan tidak ditemukan.
+      </div>
+    </div>
+
+    <!-- Modal CRUD -->
+    <div
+      id="crudModal"
+      class="fixed inset-0 bg-dpg-navy/60 hidden overflow-y-auto h-full w-full z-50 flex items-center justify-center backdrop-blur-md transition-opacity px-4 py-8"
+    >
+      <div
+        class="relative p-6 md:p-8 border border-slate-100 w-full max-w-3xl shadow-2xl rounded-3xl bg-white transform transition-all my-auto"
+      >
+        <div class="flex justify-between items-center mb-6 border-b border-slate-100 pb-4">
+          <h3 class="text-2xl font-extrabold text-dpg-navy" id="modalTitle">
+            Tambah Kegiatan
+          </h3>
+          <button
+            onclick="closeModal()"
+            class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-50 text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors"
+          >
+            <i class="fas fa-times text-2xl"></i>
+          </button>
+        </div>
+        <form id="crudForm">
+          <div class="max-h-[65vh] overflow-y-auto pr-1 md:pr-4 custom-scrollbar">
+          <input type="hidden" id="formId" />
+          <div class="mb-4">
+            <label class="block text-sm font-bold text-slate-700 mb-2"
+              >Nama Kegiatan</label
+            >
+            <input
+              type="text"
+              id="formKegiatan"
+              required
+              class="w-full border border-slate-200 rounded-xl p-3.5 focus:ring-2 focus:ring-dpg-gold focus:border-dpg-gold bg-slate-50 hover:bg-white text-slate-800 transition-colors text-sm font-medium"
+            />
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 mb-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-2"
+                >Teks Tanggal</label
+              >
+              <input
+                type="text"
+                id="formTanggal"
+                placeholder="Cth: 9 April 2026"
+                required
+                class="w-full border border-slate-200 rounded-xl p-3.5 focus:ring-2 focus:ring-dpg-gold focus:border-dpg-gold bg-slate-50 hover:bg-white text-slate-800 transition-colors text-sm font-medium"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-2"
+                >Tanggal Urut (Sort)</label
+              >
+              <input
+                type="date"
+                id="formDateValue"
+                required
+                class="w-full border border-slate-200 rounded-xl p-3.5 focus:ring-2 focus:ring-dpg-gold focus:border-dpg-gold bg-slate-50 hover:bg-white text-slate-800 transition-colors text-sm font-medium"
+              />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 mb-4">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-2"
+                >Kategori</label
+              >
+              <select
+                id="formKategori"
+                required
+                class="w-full border border-slate-200 rounded-xl p-3.5 focus:ring-2 focus:ring-dpg-gold focus:border-dpg-gold bg-slate-50 hover:bg-white text-slate-800 cursor-pointer transition-colors text-sm font-medium"
+              >
+                <option value="Olahraga">Olahraga</option>
+                <option value="Kesehatan">Kesehatan</option>
+                <option value="Event">Event</option>
+                <option value="Training">Training</option>
+                <option value="Meeting">Meeting</option>
+                <option value="Project">Project</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-2"
+                >Divisi</label
+              >
+              <input
+                type="text"
+                id="formDivisi"
+                placeholder="Cth: HC, TM"
+                required
+                class="w-full border border-slate-200 rounded-xl p-3.5 focus:ring-2 focus:ring-dpg-gold focus:border-dpg-gold bg-slate-50 hover:bg-white text-slate-800 transition-colors text-sm font-medium"
+              />
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-5 mb-5">
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-2"
+                >PIC</label
+              >
+              <input
+                type="text"
+                id="formPic"
+                required
+                class="w-full border border-slate-200 rounded-xl p-3.5 focus:ring-2 focus:ring-dpg-gold focus:border-dpg-gold bg-slate-50 hover:bg-white text-slate-800 transition-colors text-sm font-medium"
+              />
+            </div>
+            <div>
+              <label class="block text-sm font-bold text-slate-700 mb-2"
+                >Lokasi</label
+              >
+              <input
+                type="text"
+                id="formLokasi"
+                required
+                class="w-full border border-slate-200 rounded-xl p-3.5 focus:ring-2 focus:ring-dpg-gold focus:border-dpg-gold bg-slate-50 hover:bg-white text-slate-800 transition-colors text-sm font-medium"
+              />
+            </div>
+          </div>
+          <div class="mb-5">
+            <label class="block text-sm font-bold text-slate-700 mb-2"
+              >Detail / Keterangan Tambahan</label
+            >
+            <textarea
+              id="formKeterangan"
+              rows="3"
+              placeholder="Cth: Topik, Pembicara, Kuota, Waktu (opsional)"
+              class="w-full border border-slate-200 rounded-xl p-3.5 focus:ring-2 focus:ring-dpg-gold focus:border-dpg-gold bg-slate-50 hover:bg-white text-slate-800 transition-colors text-sm font-medium"
+            ></textarea>
+          </div>
+          </div>
+          <div class="flex flex-col-reverse md:flex-row justify-end gap-3 pt-5 mt-2 border-t border-slate-100">
+            <button
+              type="button"
+              onclick="closeModal()"
+              class="px-6 py-3.5 md:py-3 bg-white border border-slate-200 text-slate-700 font-bold rounded-xl hover:bg-slate-50 transition-colors shadow-sm text-sm w-full md:w-auto"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              class="px-8 py-3.5 md:py-3 bg-dpg-gold text-white font-bold rounded-xl hover:bg-dpg-goldhover transition-all shadow-md hover:shadow-lg flex items-center justify-center gap-2 text-sm w-full md:w-auto"
+            >
+              <i class="fas fa-save"></i> Simpan
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // Data kegiatan beserta bobot tanggal (dateValue) untuk mempermudah sorting
+      const defaultData = [
+        {
+          id: 1,
+          kegiatan: "Training - Batch 1 (Sales)",
+          tanggal: "Awal Mei 2026 (2 Hari)",
+          kategori: "Training",
+          divisi: "HC",
+          pic: "Bu Cyntia",
+          keterangan: 'Topik "PEMANFAATAN DIGITAL UNTUK PENJUALAN" | 30 orang/batch | Pembicara: Mas Fery',
+          lokasi: "Hotel Santika",
+          dateValue: "2026-05-01",
+        },
+        {
+          id: 2,
+          kegiatan: "Training - Batch 2 (Sales)",
+          tanggal: "Juni - Juli 2026",
+          kategori: "Training",
+          divisi: "HC",
+          pic: "Bu Cyntia",
+          keterangan: 'Topik "7 habits" | 30 orang/batch | Pembicara: Mas Fery',
+          lokasi: "Hotel Santika",
+          dateValue: "2026-06-01",
+        },
+        {
+          id: 3,
+          kegiatan: "Training - Batch 3 (Customer Care)",
+          tanggal: "Belum ditentukan",
+          kategori: "Training",
+          divisi: "HC",
+          pic: "Belum ditentukan",
+          keterangan: 'Topik "Grooming & Service Sector"',
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 4,
+          kegiatan: "Employe Wellness Day - Batch 1",
+          tanggal: "21 April 2026 (13:00-16:00)",
+          kategori: "Kesehatan",
+          divisi: "HC",
+          pic: "Bu Cyntia / Illa",
+          keterangan: 'Tema "WORK PLACE HEALTH LIFESTYLE"',
+          lokasi: "RM lantai 4",
+          dateValue: "2026-04-21",
+        },
+        {
+          id: 5,
+          kegiatan: "Employe Wellness Day - Batch 2",
+          tanggal: "Belum ditentukan",
+          kategori: "Kesehatan",
+          divisi: "HC",
+          pic: "Belum ditentukan",
+          keterangan: "Belum ada info",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 6,
+          kegiatan: "Assessment",
+          tanggal: "Belum ditentukan",
+          kategori: "Event",
+          divisi: "HC",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 7,
+          kegiatan: "Mini Soccer",
+          tanggal: "Belum ditentukan",
+          kategori: "Olahraga",
+          divisi: "HC",
+          pic: "Pak Seno / Adit",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 8,
+          kegiatan: "Badminton",
+          tanggal: "Belum ditentukan",
+          kategori: "Olahraga",
+          divisi: "HC",
+          pic: "Pak Andi (IT)",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 9,
+          kegiatan: "Padel",
+          tanggal: "Belum ditentukan",
+          kategori: "Olahraga",
+          divisi: "HC",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 10,
+          kegiatan: "Poundfit Opening",
+          tanggal: "9 April 2026",
+          kategori: "Olahraga",
+          divisi: "HC",
+          pic: "Ci Dwi",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2026-04-09",
+        },
+        {
+          id: 11,
+          kegiatan: "Reward Security",
+          tanggal: "Belum ditentukan",
+          kategori: "Event",
+          divisi: "HC",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 12,
+          kegiatan: "Reward Top Sales",
+          tanggal: "Belum ditentukan",
+          kategori: "Event",
+          divisi: "HC",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 13,
+          kegiatan: "Proses Land Grading",
+          tanggal: "Belum ditentukan",
+          kategori: "Project",
+          divisi: "Land & Project",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 14,
+          kegiatan: "Proses Land Clearing",
+          tanggal: "Belum ditentukan",
+          kategori: "Project",
+          divisi: "Land & Project",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 15,
+          kegiatan: "Proses Pondasi",
+          tanggal: "Belum ditentukan",
+          kategori: "Project",
+          divisi: "Land & Project",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 16,
+          kegiatan: "Proses Pengecoran",
+          tanggal: "Belum ditentukan",
+          kategori: "Project",
+          divisi: "Land & Project",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 17,
+          kegiatan: "Pengerukan Sungai",
+          tanggal: "Belum ditentukan",
+          kategori: "Maintenance",
+          divisi: "TM",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 18,
+          kegiatan: "Perawatan Tanaman",
+          tanggal: "Belum ditentukan",
+          kategori: "Maintenance",
+          divisi: "TM",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 19,
+          kegiatan: "Event DPG",
+          tanggal: "Belum ditentukan",
+          kategori: "Event",
+          divisi: "Marcom",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 20,
+          kegiatan: "Briefing Team",
+          tanggal: "Belum ditentukan",
+          kategori: "Meeting",
+          divisi: "All Division",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 21,
+          kegiatan: "Sharing Session",
+          tanggal: "Belum ditentukan",
+          kategori: "Meeting",
+          divisi: "All Division",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        },
+        {
+          id: 22,
+          kegiatan: "Perbaikan Infrastruktur",
+          tanggal: "Belum ditentukan",
+          kategori: "Project",
+          divisi: "All Division",
+          pic: "Belum ditentukan",
+          keterangan: "-",
+          lokasi: "Belum ditentukan",
+          dateValue: "2099-12-31",
+        }
+      ];
+
+      // Coba muat data dari localStorage (menggunakan key _v2 agar memuat update data default baru)
+      let dataKegiatan = JSON.parse(localStorage.getItem("kegiatanData_DPG_v2")) || defaultData;
+      let currentData = [...dataKegiatan];
+      let isSorted = false;
+
+      function saveDataToLocalStorage() {
+        localStorage.setItem("kegiatanData_DPG_v2", JSON.stringify(dataKegiatan));
+      }
+
+      // Element Referensi
+      const tableBody = document.getElementById("tableBody");
+      const searchInput = document.getElementById("searchInput");
+      const categoryFilter = document.getElementById("categoryFilter");
+      const sortBtn = document.getElementById("sortBtn");
+      const noDataMessage = document.getElementById("noDataMessage");
+
+      // Helper Warna Kategori
+      function getCategoryClasses(kategori) {
+        const classes = {
+          Olahraga: "bg-emerald-100/80 text-emerald-700 border-emerald-200/50",
+          Kesehatan: "bg-rose-100/80 text-rose-700 border-rose-200/50",
+          Event: "bg-indigo-100/80 text-indigo-700 border-indigo-200/50",
+          Training: "bg-amber-100/80 text-amber-700 border-amber-200/50",
+          Meeting: "bg-blue-100/80 text-blue-700 border-blue-200/50",
+          Project: "bg-cyan-100/80 text-cyan-700 border-cyan-200/50",
+          Maintenance: "bg-fuchsia-100/80 text-fuchsia-700 border-fuchsia-200/50",
+        };
+        return (
+          (classes[kategori] ? classes[kategori] + " border" : "bg-slate-100 text-slate-700 border border-slate-200")
+        );
+      }
+
+      // Fungsi Render Tabel
+      function renderTable(data) {
+        tableBody.innerHTML = "";
+
+        if (data.length === 0) {
+          noDataMessage.classList.remove("hidden");
+          noDataMessage.classList.add("flex");
+        } else {
+          noDataMessage.classList.add("hidden");
+          noDataMessage.classList.remove("flex");
+          data.forEach((item, index) => {
+            const categoryClass = getCategoryClasses(item.kategori);
+            const row = `
+              <tr class="group bg-white hover:bg-slate-50/80 border lg:border-b border-slate-200 lg:border-slate-100 transition-all duration-300 flex flex-col lg:table-row mb-6 lg:mb-0 rounded-2xl lg:rounded-none shadow-sm lg:shadow-none overflow-hidden">
+                  <td class="p-4 lg:p-4 align-middle bg-slate-50 lg:bg-transparent border-b lg:border-none border-slate-200">
+                      <div class="font-extrabold text-dpg-navy text-lg lg:text-base group-hover:text-dpg-gold transition-colors">${item.kegiatan}</div>
+                  </td>
+                  <td class="p-3.5 lg:p-4 align-middle flex justify-between items-center lg:table-cell border-b border-dashed lg:border-none border-slate-200">
+                      <span class="lg:hidden font-semibold text-xs uppercase text-slate-500">Tanggal</span>
+                      <div class="flex items-center gap-3 text-sm text-slate-600 whitespace-nowrap lg:whitespace-normal">
+                          <div class="w-8 h-8 rounded-full bg-blue-50 flex items-center justify-center text-blue-500 lg:group-hover:bg-blue-100 lg:group-hover:scale-110 transition-all shrink-0"><i class="far fa-calendar-alt"></i></div>
+                          <span class="font-medium">${item.tanggal}</span>
+                      </div>
+                  </td>
+                  <td class="p-3.5 lg:p-4 align-middle flex justify-between items-center lg:table-cell border-b border-dashed lg:border-none border-slate-200">
+                      <span class="lg:hidden font-semibold text-xs uppercase text-slate-500">Kategori</span>
+                      <span class="px-4 py-1.5 text-xs rounded-full font-bold shadow-sm ${categoryClass}">${item.kategori}</span>
+                  </td>
+                  <td class="p-3.5 lg:p-4 align-middle flex justify-between items-center lg:table-cell border-b border-dashed lg:border-none border-slate-200">
+                      <span class="lg:hidden font-semibold text-xs uppercase text-slate-500">Divisi</span>
+                      <div class="flex items-center gap-3 text-sm text-slate-700 text-right lg:text-left">
+                          <div class="hidden lg:flex w-8 h-8 rounded-full bg-purple-50 items-center justify-center text-purple-500 lg:group-hover:bg-purple-100 lg:group-hover:scale-110 transition-all shrink-0"><i class="fas fa-building"></i></div>
+                          <span class="font-medium">${item.divisi}</span>
+                      </div>
+                  </td>
+                  <td class="p-3.5 lg:p-4 align-middle flex justify-between items-center lg:table-cell border-b border-dashed lg:border-none border-slate-200">
+                      <span class="lg:hidden font-semibold text-xs uppercase text-slate-500">PIC</span>
+                      <div class="flex items-center gap-3 text-sm text-slate-700 text-right lg:text-left">
+                          <div class="hidden lg:flex w-8 h-8 rounded-full bg-slate-100 items-center justify-center text-slate-500 lg:group-hover:bg-slate-200 lg:group-hover:scale-110 transition-all shrink-0"><i class="far fa-user"></i></div>
+                          <span class="font-medium">${item.pic}</span>
+                      </div>
+                  </td>
+                  <td class="p-3.5 lg:p-4 align-middle flex flex-col lg:table-cell border-b border-dashed lg:border-none border-slate-200">
+                      <span class="lg:hidden font-semibold text-xs uppercase text-slate-500 mb-2">Keterangan</span>
+                      <div class="text-sm text-slate-600 max-w-full lg:max-w-xs">
+                          ${item.keterangan && item.keterangan !== "-" ? `
+                          <div class="flex items-start gap-2 bg-slate-50 lg:bg-transparent p-3 lg:p-0 rounded-lg lg:rounded-none">
+                              <i class="fas fa-info-circle text-dpg-gold mt-0.5 shrink-0"></i>
+                              <span class="leading-relaxed whitespace-normal">${item.keterangan}</span>
+                          </div>` : `<span class="text-slate-400 italic">Tidak ada</span>`}
+                      </div>
+                  </td>
+                  <td class="p-3.5 lg:p-4 align-middle flex justify-between items-center lg:table-cell border-b border-dashed lg:border-none border-slate-200">
+                      <span class="lg:hidden font-semibold text-xs uppercase text-slate-500">Lokasi</span>
+                      <div class="flex items-center gap-3 text-sm text-slate-700 text-right lg:text-left">
+                          <div class="hidden lg:flex w-8 h-8 rounded-full bg-rose-50 items-center justify-center text-rose-500 lg:group-hover:bg-rose-100 lg:group-hover:scale-110 transition-all shrink-0"><i class="fas fa-map-marker-alt"></i></div>
+                          <span class="font-medium truncate max-w-[150px]" title="${item.lokasi}">${item.lokasi}</span>
+                      </div>
+                  </td>
+                  <td class="p-4 align-middle flex items-center justify-center gap-3 bg-slate-50 lg:bg-transparent lg:opacity-100 xl:opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <button onclick="editData(${item.id})" class="flex-1 lg:flex-none text-dpg-navy hover:text-white hover:bg-dpg-navy bg-white lg:bg-blue-50 border border-slate-200 lg:border-none py-2.5 lg:py-2.5 px-3 rounded-xl transition-all duration-200 hover:shadow-md flex items-center justify-center gap-2 text-sm font-semibold" title="Edit">
+                          <i class="fas fa-edit"></i> <span class="lg:hidden">Edit</span>
+                      </button>
+                      <button onclick="deleteData(${item.id})" class="flex-1 lg:flex-none text-rose-600 hover:text-white hover:bg-rose-600 bg-white lg:bg-rose-50 border border-rose-200 lg:border-none py-2.5 lg:py-2.5 px-3 rounded-xl transition-all duration-200 hover:shadow-md flex items-center justify-center gap-2 text-sm font-semibold" title="Hapus">
+                          <i class="fas fa-trash-alt"></i> <span class="lg:hidden">Hapus</span>
+                      </button>
+                  </td>
+              </tr>
+            `;
+            tableBody.innerHTML += row;
+          });
+        }
+      }
+
+      // Fungsi Filter & Pencarian
+      function applyFilters() {
+        const searchTerm = searchInput.value.toLowerCase();
+        const categoryTerm = categoryFilter.value;
+
+        currentData = dataKegiatan.filter((item) => {
+          const matchSearch =
+            item.kegiatan.toLowerCase().includes(searchTerm) ||
+            item.pic.toLowerCase().includes(searchTerm) ||
+            item.divisi.toLowerCase().includes(searchTerm) ||
+            (item.keterangan && item.keterangan.toLowerCase().includes(searchTerm));
+          const matchCategory =
+            categoryTerm === "Semua" || item.kategori === categoryTerm;
+          return matchSearch && matchCategory;
+        });
+
+        // Jika sedang mode diurutkan, pertahankan urutannya
+        if (isSorted) {
+          currentData.sort((a, b) => a.dateValue.localeCompare(b.dateValue));
+        }
+
+        renderTable(currentData);
+      }
+
+      // Event Listeners
+      searchInput.addEventListener("input", applyFilters);
+      categoryFilter.addEventListener("change", applyFilters);
+
+      sortBtn.addEventListener("click", () => {
+        isSorted = !isSorted;
+        const sortIcon = sortBtn.querySelector("i");
+        const sortText = document.getElementById("sortText");
+
+        if (isSorted) {
+          currentData.sort((a, b) => a.dateValue.localeCompare(b.dateValue));
+          sortText.innerText = "Batalkan Urutan";
+          sortIcon.classList.replace("fa-sort-amount-down", "fa-times");
+          sortBtn.classList.add("text-rose-600", "border-rose-200", "bg-rose-50");
+          sortBtn.classList.remove(
+            "text-slate-700",
+            "border-slate-200",
+            "bg-white",
+          );
+        } else {
+          // Kembalikan ke urutan asli berdasarkan filter yang aktif
+          applyFilters();
+          sortText.innerText = "Urutkan Terdekat";
+          sortIcon.classList.replace("fa-times", "fa-sort-amount-down");
+          sortBtn.classList.remove(
+            "text-rose-600",
+            "border-rose-200",
+            "bg-rose-50",
+          );
+          sortBtn.classList.add("text-slate-700", "border-slate-200", "bg-white");
+          return; // Hindari render ganda karena applyFilters() sudah memanggil renderTable
+        }
+        renderTable(currentData);
+      });
+
+      // Logika CRUD
+      function openModal(id = null) {
+        const modal = document.getElementById("crudModal");
+        const form = document.getElementById("crudForm");
+        const title = document.getElementById("modalTitle");
+
+        form.reset();
+        document.getElementById("formId").value = "";
+
+        if (id) {
+          title.innerText = "Edit Kegiatan";
+          const item = dataKegiatan.find((d) => d.id === id);
+          if (item) {
+            document.getElementById("formId").value = item.id;
+            document.getElementById("formKegiatan").value = item.kegiatan;
+            document.getElementById("formTanggal").value = item.tanggal;
+            document.getElementById("formDateValue").value = item.dateValue;
+            document.getElementById("formKategori").value = item.kategori;
+            document.getElementById("formDivisi").value = item.divisi;
+            document.getElementById("formPic").value = item.pic;
+            document.getElementById("formKeterangan").value = item.keterangan || "";
+            document.getElementById("formLokasi").value = item.lokasi;
+          }
+        } else {
+          title.innerText = "Tambah Kegiatan";
+        }
+
+        modal.classList.remove("hidden");
+      }
+
+      function closeModal() {
+        document.getElementById("crudModal").classList.add("hidden");
+      }
+
+      document
+        .getElementById("crudForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const id = document.getElementById("formId").value;
+          const newData = {
+            id: id ? parseInt(id) : Date.now(),
+            kegiatan: document.getElementById("formKegiatan").value,
+            tanggal: document.getElementById("formTanggal").value,
+            dateValue: document.getElementById("formDateValue").value,
+            kategori: document.getElementById("formKategori").value,
+            divisi: document.getElementById("formDivisi").value,
+            pic: document.getElementById("formPic").value,
+            keterangan: document.getElementById("formKeterangan").value,
+            lokasi: document.getElementById("formLokasi").value,
+          };
+
+          if (id) {
+            const index = dataKegiatan.findIndex((d) => d.id === parseInt(id));
+            if (index > -1) dataKegiatan[index] = newData;
+          } else {
+            dataKegiatan.push(newData);
+          }
+
+          saveDataToLocalStorage();
+          closeModal();
+          applyFilters();
+        });
+
+      function editData(id) {
+        openModal(id);
+      }
+
+      function deleteData(id) {
+        if (confirm("Apakah Anda yakin ingin menghapus kegiatan ini?")) {
+          dataKegiatan = dataKegiatan.filter((d) => d.id !== id);
+          saveDataToLocalStorage();
+          applyFilters();
+        }
+      }
+
+      // Render inisial saat halaman dimuat
+      renderTable(currentData);
+    </script>
+  </body>
+</html>
